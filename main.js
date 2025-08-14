@@ -40,31 +40,34 @@ function getMinPositiveInRow(row) {
 }
 
 function getReplacementsNeededCount(row) {
-  let count = 0, streak = 1;
-  for (let i = 1; i < row.length; i++) {
-    if (sameSign(row[i], row[i - 1])) {
+  let count = 0;
+  let streak = 1;
+
+  for (let i = 1; i <= row.length; i++) {
+    if (i < row.length && sameSign(row[i], row[i - 1])) {
       streak++;
-      if (streak === 3) {
-        count++;
-        streak = 1;
-      }
     } else {
+      if (streak >= 3) {
+        count += Math.ceil((streak - 2) / 2);
+      }
       streak = 1;
     }
   }
+
   return count;
 }
 
 function getMarkedTriples(row) {
   const marked = Array(row.length).fill(false);
   let streak = 1;
-  for (let i = 1; i < row.length; i++) {
-    if (sameSign(row[i], row[i - 1])) {
+
+  for (let i = 1; i <= row.length; i++) {
+    if (i < row.length && sameSign(row[i], row[i - 1])) {
       streak++;
-      if (streak >= 3) {
-        marked[i] = marked[i - 1] = marked[i - 2] = true;
-      }
     } else {
+      if (streak >= 3) {
+        for (let j = i - streak; j < i; j++) marked[j] = true;
+      }
       streak = 1;
     }
   }
@@ -96,3 +99,8 @@ matrix.forEach((row, r) => {
 });
 
 console.log(`\nМинимальное число: ${colors.bold}${minVal}${colors.reset} (строка ${minRowIndex + 1})`);
+
+module.exports = {
+  getReplacementsNeededCount,
+  getMarkedTriples,
+};
